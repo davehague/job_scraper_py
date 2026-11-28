@@ -482,6 +482,7 @@ if __name__ == '__main__':
     eligible_users = get_active_users_with_resume()
     if not eligible_users:
         # Nobody has a resume and a recent login: a clean no-op, not a failure.
+        print("::summary:: Idle: no users with a resume have logged in within 30 days, so nothing was scraped.")
         sys.exit(0)
     if SMALL_RUN:
         eligible_users = eligible_users[:1]

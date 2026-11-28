@@ -50,7 +50,7 @@ def save_titles_for_user(user_id, titles):
     if response.data:
         print(f"Inserted titles for user {user_id}: {titles}")
     else:
-        print(f"Error inserting titles for user {user_id}: {response.error}")
+        print(f"No titles inserted for user {user_id}")
         return None
 
 
@@ -64,7 +64,7 @@ def get_user_by_id(user_id):
     if response.data:
         return response.data[0]
     else:
-        print(f"Error fetching user: {response.error}")
+        print(f"No user found with id {user_id}")
         return None
 
 
@@ -78,7 +78,7 @@ def get_job_by_id(job_id):
     if response.data:
         return response.data[0]
     else:
-        print(f"Error fetching job: {response.error}")
+        print(f"No job found with id {job_id}")
         return None
 
 
@@ -103,11 +103,8 @@ def get_user_job_matches(user_id):
                 .eq('user_id', user_id)
                 .execute())
 
-    if response.data:
-        return response.data
-    else:
-        print(f"Error fetching user job matches: {response.error}")
-        return None
+    # No rows is normal for a user with no matches yet.
+    return response.data or []
 
 
 def get_active_users_with_resume():
@@ -172,7 +169,7 @@ def update_job_in_supabase(job):
         if result.data:
             print(f"Updated job with ID {job_id}!")  # {result.data}")
         else:
-            print(f"Error updating job: {result.error}")
+            print(f"No job updated for id {job_id}")
     except Exception as e:
         print(f"Error updating job: {e}")
         print(f"Error on job data: {job_data}")
@@ -206,10 +203,10 @@ def save_jobs_to_supabase(user_id, df):
         if not job_exists.data:
             print(f"Job with URL {row.get('job_url', 'N/A')} does not exist, creating new job...")
             result = create_new_job(supabase, row)
-            job_id = result.data[0].get('id')
-            if not result.data:
-                print(f"Error inserting job: {result.error}")
+            if not result or not result.data:
+                print("Job insert returned no rows")
                 continue
+            job_id = result.data[0].get('id')
         else:
             job_id = job_exists.data[0].get('id')
 
@@ -226,9 +223,10 @@ def create_new_job_if_not_exists(row):
     if not job_exists.data:
         print(f"Job with URL {row.get('job_url', 'N/A')} does not exist, creating new job...")
         result = create_new_job(supabase, row)
+        if not result or not result.data:
+            print("Job insert returned no rows")
+            return None
         job_id = result.data[0].get('id')
-        if not result.data:
-            print(f"Error inserting job: {result.error}")
     else:
         job_id = job_exists.data[0].get('id')
 
@@ -260,7 +258,7 @@ def create_new_job(supabase, row):
         if result.data:
             print(f"Inserted job!")  # {result.data}")
         else:
-            print(f"Error inserting job: {result.error}")
+            print("Job insert returned no rows")
     except Exception as e:
         print(f"Error inserting job: {e}")
         print(f"Error on job data: {new_job}")
@@ -300,7 +298,7 @@ def add_user_job_association(user_id, job_id, ratings):
         if association_result.data:
             print(f"Inserted user job association!")  #: {association_result.data}")
         else:
-            print(f"Error inserting user job: {association_result.error}")
+            print("User job association insert returned no rows")
     except Exception as e:
         print(f"Error inserting user job: {e}")
         print(f"Error on user-job data: {users_jobs_row}")
@@ -325,7 +323,7 @@ def create_new_job_association(supabase, user_id, job_id, row):
         if association_result.data:
             print(f"Inserted user job association!")  #: {association_result.data}")
         else:
-            print(f"Error inserting user job: {association_result.error}")
+            print("User job association insert returned no rows")
     except Exception as e:
         print(f"Error inserting user job: {e}")
         print(f"Error on user-job data: {users_jobs_row}")
