@@ -134,14 +134,10 @@ def get_recent_jobs(days_old=7):
                 .or_(f'date_posted.gt.{cutoff_iso},date_pulled.gt.{cutoff_iso}')
                 .execute())
 
-    if response.data:
-        jobs = [(item['id'], item['title']) for item in response.data if
-                pd.to_datetime(item.get('date_posted') or item.get('date_pulled')) > cutoff_date]
-        return jobs
-
-    else:
-        print(f"Error fetching jobs: {response.error}")
-        return None
+    # supabase-py v2 raises on API errors and has no response.error, so empty
+    # data just means no recent jobs (e.g. nobody was scraped for).
+    return [(item['id'], item['title']) for item in (response.data or []) if
+            pd.to_datetime(item.get('date_posted') or item.get('date_pulled')) > cutoff_date]
 
 
 def update_job_in_supabase(job):

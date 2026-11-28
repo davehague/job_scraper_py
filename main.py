@@ -380,6 +380,7 @@ def find_titles_by_similarity(target_title, job_list, similarity_threshold=0.9):
 
 
 def find_existing_jobs_for_users(users):
+    matched_jobs = []
     # Get all recent job and their title (id, title)
     recent_jobs = get_recent_jobs(days_old=2)
     print(f"Found {len(recent_jobs)} recent jobs")
@@ -479,6 +480,9 @@ if __name__ == '__main__':
         print("=== SEND_EMAILS=false: emails will be skipped at the end of this run ===")
 
     eligible_users = get_active_users_with_resume()
+    if not eligible_users:
+        # Nobody has a resume and a recent login: a clean no-op, not a failure.
+        sys.exit(0)
     if SMALL_RUN:
         eligible_users = eligible_users[:1]
 
